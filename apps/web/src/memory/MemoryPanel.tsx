@@ -9,7 +9,8 @@ type MemoryCategory =
   | "relationship"
   | "episode"
   | "impression"
-  | "note";
+  | "note"
+  | "between";
 
 type MemoryImportance = "low" | "medium" | "high";
 
@@ -36,6 +37,16 @@ const categoryLabels: Record<MemoryCategory, string> = {
   episode: "片段",
   impression: "判断",
   note: "留下的",
+  between: "我们之间",
+};
+
+/** 与服务端 `memory/between.ts` 的 KIND_LABEL 保持一致。 */
+const betweenKindLabels: Record<string, string> = {
+  address: "称呼",
+  joke: "笑话",
+  listen: "先听完",
+  promise: "还没做",
+  hold: "先别建议",
 };
 
 const importanceLabels: Record<MemoryImportance, string> = {
@@ -45,6 +56,15 @@ const importanceLabels: Record<MemoryImportance, string> = {
 };
 
 function displayKey(key: string): string {
+  const between = /^between:([^:]+):(.+)$/.exec(key);
+
+  if (between) {
+    const kind = between[1] ?? "";
+    const about = between[2] ?? "";
+
+    return `${betweenKindLabels[kind] ?? kind} · ${about}`;
+  }
+
   if (
     key.startsWith("episode:") ||
     key.startsWith("impression:") ||
