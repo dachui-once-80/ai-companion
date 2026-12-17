@@ -129,20 +129,6 @@ export class MemoryStore {
       );
   }
 
-  findByKey(
-    key: string,
-  ): Memory[] {
-    return db
-      .select()
-      .from(memories)
-      .where(eq(memories.key, key))
-      .orderBy(desc(memories.updatedAt))
-      .all()
-      .map((memory) =>
-        this.toMemory(memory),
-      );
-  }
-
   findCurrentByKey(
     key: string,
   ): Memory[] {
@@ -231,104 +217,6 @@ export class MemoryStore {
       .get();
 
     return updated ? this.toMemory(updated) : null;
-  }
-
-  findByImportance(
-    importance: MemoryImportance,
-  ): Memory[] {
-    return db
-      .select()
-      .from(memories)
-      .where(
-        eq(
-          memories.importance,
-          importance,
-        ),
-      )
-      .orderBy(desc(memories.updatedAt))
-      .all()
-      .map((memory) =>
-        this.toMemory(memory),
-      );
-  }
-
-  search(query: string): Memory[] {
-    const normalizedQuery = query.trim().toLowerCase();
-
-    if (!normalizedQuery) {
-      return [];
-    }
-
-    const allMemories = this.getAll();
-    const keywords = this.extractKeywords(normalizedQuery);
-
-    const scored = allMemories
-      .map((memory) => {
-        const content = memory.content.toLowerCase();
-        const key = memory.key.toLowerCase();
-
-        let relevanceScore = 0;
-
-        // 完整短语匹配给予更高权重
-        if (
-          content.length > 0 &&
-          (
-            content.includes(normalizedQuery) ||
-            normalizedQuery.includes(content)
-          )
-        ) {
-          relevanceScore += 8;
-        }
-
-        // key 只有非空时才参与完整匹配
-        if (
-          key.length > 0 &&
-          (
-            key.includes(normalizedQuery) ||
-            normalizedQuery.includes(key)
-          )
-        ) {
-          relevanceScore += 8;
-        }
-
-        // 根据关键词计算相关度
-        for (const keyword of keywords) {
-          if (content.includes(keyword)) {
-            relevanceScore += keyword.length >= 2 ? 3 : 1;
-          }
-
-          if (key.length > 0 && key.includes(keyword)) {
-            relevanceScore += 4;
-          }
-        }
-
-        // 没有文本相关性的记忆，不参与本次搜索
-        if (relevanceScore === 0) {
-          return { memory, score: 0 };
-        }
-
-        let score = relevanceScore;
-
-        if (memory.status === "current") {
-          score += 2;
-        }
-
-        if (memory.importance === "high") {
-          score += 1;
-        }
-
-        return { memory, score };
-      })
-      .filter((item) => item.score > 0)
-      .sort(
-        (a, b) =>
-          b.score - a.score ||
-          b.memory.updatedAt.localeCompare(
-            a.memory.updatedAt,
-          ),
-      );
-
-    return scored.map((item) => item.memory);
   }
 
   recall(options: RecallMemoryOptions): Memory[] {

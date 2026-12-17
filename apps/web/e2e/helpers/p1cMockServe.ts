@@ -75,7 +75,7 @@ export function startP1cMockProcess(mode: P1cMode, port: number): http.Server {
       const enteredAt = new Date().toISOString();
       const host = req.headers.host ?? "127.0.0.1";
       const url = `http://${host}${req.url ?? "/"}`;
-      let body = "";
+      let body: string;
 
       try {
         body = await readBody(req);

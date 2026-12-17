@@ -56,14 +56,6 @@ export class AffectStore {
     return this.commit(project(row.state, nowMs), row.lastSeenAt);
   }
 
-  noteSeen(nowMs = Date.now()): AffectSnapshot {
-    const row = this.read();
-    return this.commit(
-      project(row.state, nowMs),
-      new Date(nowMs).toISOString(),
-    );
-  }
-
   follow(
     appraisal: UtteranceAppraisal,
     nowMs = Date.now(),

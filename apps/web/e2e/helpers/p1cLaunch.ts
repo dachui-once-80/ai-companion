@@ -264,7 +264,6 @@ function waitForRecordedExit(record: DirectChild, timeoutMs: number): Promise<vo
 
   return new Promise((resolve) => {
     let settled = false;
-    let timer: ReturnType<typeof setTimeout>;
     const finish = () => {
       if (settled) return;
 
@@ -276,7 +275,7 @@ function waitForRecordedExit(record: DirectChild, timeoutMs: number): Promise<vo
       resolve();
     };
 
-    timer = setTimeout(() => {
+    const timer = setTimeout(() => {
       noteExitFromFields(record);
       finish();
     }, timeoutMs);
@@ -354,7 +353,6 @@ function waitForReady(
     let settled = false;
     let stdoutPending = "";
     let stderrPending = "";
-    let timer: ReturnType<typeof setTimeout>;
 
     const finish = (settle: () => void) => {
       if (settled) return;
@@ -405,7 +403,7 @@ function waitForReady(
       stderrPending = take(stderrPending, chunk);
     };
 
-    timer = setTimeout(() => {
+    const timer = setTimeout(() => {
       noteExitFromFields(record);
 
       if (record.phase === "exited") {
@@ -599,7 +597,10 @@ export async function startP1cSession(mode: P1cMode): Promise<P1cSession> {
     }
 
     const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(redact(cleanup.length > 0 ? `${detail}; ${cleanup}` : detail));
+    throw new Error(
+      redact(cleanup.length > 0 ? `${detail}; ${cleanup}` : detail),
+      { cause: error },
+    );
   }
 
   return {

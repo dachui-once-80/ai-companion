@@ -3,12 +3,14 @@ dist/
 *.log
 .env
 .DS_Store
+.pnpm-store/
 
 # Local runtime SQLite database. Schema and migrations stay tracked.
 /apps/server/companion.db
 /apps/server/companion.db-wal
 /apps/server/companion.db-shm
 /apps/server/companion.db-journal
+/apps/server/companion.db.bak*
 
 .local/
 

@@ -124,16 +124,16 @@ test.describe("P1-B real Vite App origin (no Live)", () => {
 
     const alreadyUp = await probeAppOrigin(APP_ORIGIN);
     if (alreadyUp) {
-      // eslint-disable-next-line no-console
+       
       console.log(
         `[p1b] reusing existing server at ${APP_ORIGIN} (Playwright still stubs all /api; consolidate abort-only)`,
       );
     } else {
-      // eslint-disable-next-line no-console
+       
       console.log(
         `[p1b] starting Vite only: pnpm exec vite --host localhost --port 5173`,
       );
-      // eslint-disable-next-line no-console
+       
       console.log(
         "[p1b] NOT starting apps/server; NOT opening companion.db; synthetic COMPANION_ACCESS_TOKEN for Vite config only",
       );
@@ -153,14 +153,14 @@ test.describe("P1-B real Vite App origin (no Live)", () => {
       viteProc.stderr?.on("data", (buf: Buffer) => {
         const text = buf.toString("utf8");
         if (/COMPANION_ACCESS_TOKEN|error|Error/i.test(text)) {
-          // eslint-disable-next-line no-console
+           
           console.log("[p1b vite stderr]", text.slice(0, 400));
         }
       });
     }
 
     await waitForAppOrigin(APP_ORIGIN);
-    // eslint-disable-next-line no-console
+     
     console.log(`[p1b] App origin ready: ${APP_ORIGIN}`);
   });
 
@@ -193,13 +193,13 @@ test.describe("P1-B real Vite App origin (no Live)", () => {
     await gotoAppOnlyIfGuardReady(page, guard, APP_ORIGIN);
 
     expect(page.url().startsWith(APP_ORIGIN)).toBe(true);
-    // eslint-disable-next-line no-console
+     
     console.log("[p1b] loaded url", page.url());
 
     await page.waitForTimeout(2_000);
 
     assertNoConsolidateTraffic(guard);
-    // eslint-disable-next-line no-console
+     
     console.log("[p1b] T1 apiStubHits", guard.apiStubHits, guard.apiStubPaths.slice(0, 12));
   });
 
@@ -231,7 +231,7 @@ test.describe("P1-B real Vite App origin (no Live)", () => {
     );
 
     const before = summarizeItem(seeded);
-    // eslint-disable-next-line no-console
+     
     console.log("[p1b] before", JSON.stringify(before));
 
     assertNoConsolidateTraffic(guard);
@@ -257,7 +257,7 @@ test.describe("P1-B real Vite App origin (no Live)", () => {
     const recovered = reader.get(batchId);
     expect(recovered).not.toBeNull();
     const after = summarizeItem(recovered!);
-    // eslint-disable-next-line no-console
+     
     console.log("[p1b] after", JSON.stringify(after));
 
     expect(after.batchId).toBe(before.batchId);
@@ -299,7 +299,7 @@ test.describe("P1-B real Vite App origin (no Live)", () => {
     }
 
     assertNoConsolidateTraffic(guard);
-    // eslint-disable-next-line no-console
+     
     console.log(
       "[p1b] T2 consolidateBlockedHits",
       guard.consolidateBlockedHits,

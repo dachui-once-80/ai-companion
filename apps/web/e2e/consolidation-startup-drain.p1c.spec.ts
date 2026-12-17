@@ -23,7 +23,7 @@ type P1cCleanupState = {
 
 const p1cTest = test.extend<{ p1cCleanup: P1cCleanupState }>({
   p1cCleanup: [
-    async ({}, use) => {
+    async (_fixtures, use) => {
       await use({ batchIds: [], tornDown: false });
     },
     { scope: "test" },

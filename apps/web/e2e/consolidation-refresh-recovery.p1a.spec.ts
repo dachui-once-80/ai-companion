@@ -156,7 +156,7 @@ test.describe("P1-A outbox refresh recovery (storage only)", () => {
     await writeOutboxRawToPage(page, rawBefore!);
 
     beforeSummary = summarizeItem(seeded);
-    // eslint-disable-next-line no-console
+     
     console.log("[p1a] before summary", JSON.stringify(beforeSummary));
 
     expect(state.mockHits).toBe(0);
@@ -180,7 +180,7 @@ test.describe("P1-A outbox refresh recovery (storage only)", () => {
     const recovered = reader.get(batchId);
     expect(recovered).not.toBeNull();
     const afterSummary = summarizeItem(recovered!);
-    // eslint-disable-next-line no-console
+     
     console.log("[p1a] after summary", JSON.stringify(afterSummary));
 
     // 冻结字段

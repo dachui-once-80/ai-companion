@@ -1481,9 +1481,6 @@ export class RealtimeClient {
         let claimedPending: DialogueTurn[] | null = null;
         let claimedRetry: StickyHandoffBatch[] | null = null;
         let seedComplete = false;
-        let output: Awaited<
-          ReturnType<typeof flushDialogueThroughHandoff>
-        > | null = null;
         const ledger: FlushBatchLedger = { records: [] };
 
         try {
@@ -1516,7 +1513,7 @@ export class RealtimeClient {
           });
           seedComplete = true;
 
-          output = await this.flushDialogue({
+          const output = await this.flushDialogue({
             mode,
             outbox: this.consolidationOutbox,
             pendingDialogue: claimedPending,

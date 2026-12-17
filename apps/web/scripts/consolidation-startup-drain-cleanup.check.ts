@@ -159,7 +159,6 @@ console.warn = (...args: unknown[]) => {
   warns.push(args.map((arg) => String(arg)).join(" "));
 };
 
-let cleanupReturned = false;
 try {
   const cleanupP = h.cleanup();
   const gate = await Promise.race([
@@ -174,7 +173,6 @@ try {
     "returned",
     "cleanup waited while the startup drain fetch was still pending",
   );
-  cleanupReturned = true;
   await cleanupP;
 
   assert.equal(h.activeDrain, null);
@@ -192,8 +190,6 @@ try {
   console.warn = originalWarn;
   releaseFetch();
 }
-
-assert.equal(cleanupReturned, true);
 await startup;
 await h.hangupHandoffBoundary;
 const settleDeadline = Date.now() + 2_000;
