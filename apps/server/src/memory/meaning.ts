@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { GoogleGenAI } from "@google/genai";
 
 import { db } from "../db";
+import { describeError } from "../logSafe";
 import {
   betweenLabel,
   isStandingKind,
@@ -299,7 +300,7 @@ export async function selectByMeaning(
     shortlist = await semanticShortlist(candidates, utterance, deps.embed);
   } catch (error) {
     fromEmbedding = false;
-    console.warn("[Memory] embedding failed:", error);
+    console.warn("[Memory] embedding failed:", describeError(error));
     shortlist = literalMatches(candidates, utterance);
   }
 
@@ -323,7 +324,7 @@ export async function selectByMeaning(
       .filter((_, index) => allowed.has(index + 1))
       .slice(0, limit);
   } catch (error) {
-    console.warn("[Memory] meaning check failed:", error);
+    console.warn("[Memory] meaning check failed:", describeError(error));
     picked = fromEmbedding
       ? shortlist.slice(0, limit)
       : literalMatches(shortlist, utterance).slice(0, limit);

@@ -10,6 +10,8 @@
  * voiceSessions 只统计「上游已就绪」的会话，与 aside 的 voiceOpen 语义一致。
  */
 
+import { describeError } from "../logSafe";
+
 export const LIVE_PROXY_MAX_PENDING = 32;
 
 /** 经本地代理握手 Gemini 通常数秒内完成；15s 留足慢代理余量，避免健康路径误杀。 */
@@ -115,7 +117,7 @@ export function bindLiveProxyPair(
   const logError =
     options.logError ??
     ((message: string, error: unknown) => {
-      console.error(message, error);
+      console.error(message, describeError(error));
     });
 
   const pending: Array<{ data: unknown; isBinary: boolean }> = [];

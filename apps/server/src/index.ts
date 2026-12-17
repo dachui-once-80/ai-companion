@@ -47,6 +47,7 @@ import {
   setGlobalDispatcher,
 } from "undici";
 import { HttpsProxyAgent } from "https-proxy-agent";
+import { describeError, redactSecrets } from "./logSafe";
 import { WebSocketServer } from "ws";
 import type {
   MemoryCategory,
@@ -93,6 +94,11 @@ const proxyUrl =
 if (proxyUrl) {
   setGlobalDispatcher(new ProxyAgent(proxyUrl));
 }
+
+/** 挂断后整理的模型调用上限；超时会按普通失败返回，由前端稍后重试。 */
+const CONSOLIDATE_TIMEOUT_MS = 60_000;
+/** /api/gemini/health 的探测上限。 */
+const HEALTH_TIMEOUT_MS = 15_000;
 
 const liveProxyAgent = proxyUrl
   ? new HttpsProxyAgent(proxyUrl)
@@ -210,6 +216,7 @@ app.get("/api/gemini/health", async (_req, res) => {
     await gemini.models.generateContent({
       model: "gemini-3.8-flash",
       contents: "ping",
+      config: { abortSignal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) },
     });
 
     res.json({
@@ -219,8 +226,9 @@ app.get("/api/gemini/health", async (_req, res) => {
       message: "当前出口可用于 Gemini",
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : String(error);
+    const message = redactSecrets(
+      error instanceof Error ? error.message : String(error),
+    );
     const locationBlocked = message.includes(
       "User location is not supported",
     );
@@ -271,17 +279,14 @@ app.post(
     } catch (error) {
       console.error(
         "[Gemini] token creation failed:",
-        error,
+        describeError(error),
       );
 
       res.status(500).json({
         error:
           "Failed to create Gemini token",
 
-        message:
-          error instanceof Error
-            ? error.message
-            : String(error),
+        message: describeError(error),
       });
     }
   },
@@ -488,7 +493,7 @@ app.get("/api/weather", async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("[Weather] query failed:", error);
+    console.error("[Weather] query failed:", describeError(error));
 
     res.status(502).json({
       success: false,
@@ -559,7 +564,7 @@ app.get("/api/search", async (req, res) => {
       console.error(
         "[Web Search] Tavily request failed:",
         response.status,
-        errorText.slice(0, 500),
+        redactSecrets(errorText).slice(0, 500),
       );
 
       res.status(502).json({
@@ -593,7 +598,7 @@ app.get("/api/search", async (req, res) => {
       })),
     });
   } catch (error) {
-    console.error("[Web Search] Request failed:", error);
+    console.error("[Web Search] Request failed:", describeError(error));
 
     res.status(502).json({
       success: false,
@@ -1275,7 +1280,7 @@ app.post("/api/affect/appraise", async (req, res) => {
           }
         }
       } catch (error) {
-        console.warn("[Affect] model appraisal skipped:", error);
+        console.warn("[Affect] model appraisal skipped:", describeError(error));
       }
     }
 
@@ -1348,6 +1353,7 @@ registerConsolidateRoute(app, {
       contents: prompt,
       config: {
         temperature: 0.2,
+        abortSignal: AbortSignal.timeout(CONSOLIDATE_TIMEOUT_MS),
         responseMimeType: "application/json",
         responseJsonSchema: consolidationResponseSchema,
       },

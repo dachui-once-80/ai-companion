@@ -6,6 +6,7 @@
 import type { Express, Request, Response } from "express";
 
 import type { ThoughtStore } from "../companion/ThoughtStore";
+import { describeError } from "../logSafe";
 import type { MemoryManager } from "./MemoryManager";
 import {
   consolidateConversation,
@@ -53,7 +54,7 @@ export function registerConsolidateRoute(
       }
 
       if (mapped.status >= 500) {
-        console.error("[Memory] consolidation failed:", error);
+        console.error("[Memory] consolidation failed:", describeError(error));
       }
 
       res.status(mapped.status).json(mapped.json);
